@@ -1,6 +1,7 @@
 from django.db import models
 from PIL import Image
 import os
+from django.core.validators import MinValueValidator, MaxValueValidator
 
 class Aluno(models.Model):
     # Definir opções predefinidas
@@ -73,3 +74,26 @@ class Aluno(models.Model):
         
     def __str__(self):
         return f"{self.nome} - {self.serie} {self.turma} ({self.periodo})"
+    
+class Nota(models.Model):
+    aluno = models.OneToOneField(Aluno, on_delete=models.CASCADE, related_name="notas")
+    bimestre1 = models.FloatField(null=True, blank=True, validators=[MinValueValidator(0), MaxValueValidator(10)])
+    bimestre2 = models.FloatField(null=True, blank=True, validators=[MinValueValidator(0), MaxValueValidator(10)])
+    bimestre3 = models.FloatField(null=True, blank=True, validators=[MinValueValidator(0), MaxValueValidator(10)])
+    bimestre4 = models.FloatField(null=True, blank=True, validators=[MinValueValidator(0), MaxValueValidator(10)])
+    media = models.FloatField(null=True, blank=True)
+
+    def calcular_media(self):
+        notas = [n for n in [self.bimestre1, self.bimestre2, self.bimestre3, self.bimestre4] if n is not None]
+        if notas:
+            self.media = sum(notas) / len(notas)
+        else:
+            self.media = None
+        return self.media
+
+    def save(self, *args, **kwargs):
+        self.calcular_media()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"Notas de {self.aluno.nome}"

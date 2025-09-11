@@ -1,5 +1,6 @@
 from django import forms
 from .models import Aluno
+from .models import Nota
 
 class AlunoForm(forms.ModelForm):
     data_nascimento = forms.DateField(widget=forms.DateInput(attrs={'type': 'date'}))
@@ -28,3 +29,15 @@ class AlunoForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         if not self.instance or not self.instance.pk:
             self.fields['foto'].required = True
+
+
+class NotaForm(forms.ModelForm):
+    class Meta:
+        model = Nota
+        fields = ['bimestre1', 'bimestre2', 'bimestre3', 'bimestre4']
+        widgets = {
+            'bimestre1': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.1', 'min': 0, 'max': 10}),
+            'bimestre2': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.1', 'min': 0, 'max': 10}),
+            'bimestre3': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.1', 'min': 0, 'max': 10}),
+            'bimestre4': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.1', 'min': 0, 'max': 10}),
+        }
